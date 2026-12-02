@@ -1,0 +1,64 @@
+US03 — Detectar incompatibilidades
+
+INICIO
+    INGRESAR pedido_id
+    CONSULTAR mercancías del pedido
+    CONSULTAR capacidad_máxima y largo_interior del contenedor
+    INICIALIZAR peso_total en 0
+    INICIALIZAR datos_pendientes e incompatibilidades como listas vacías
+
+    PARA CADA mercancía DEL pedido HACER
+        SI peso_unitario no está registrado ENTONCES
+            AGREGAR la mercancía a datos_pendientes
+            MOSTRAR "Peso pendiente" y el identificador de la mercancía
+        SINO
+            SUMAR peso_unitario × cantidad a peso_total
+        FIN SI
+
+        SI el bulto es rígido Y el giro está deshabilitado
+            Y largo_bulto > largo_interior ENTONCES
+            CALCULAR exceso_longitud = largo_bulto − largo_interior
+            AGREGAR el exceso a incompatibilidades
+            MOSTRAR el identificador del bulto y exceso_longitud en metros
+        FIN SI
+    FIN PARA
+
+    SI datos_pendientes está vacía Y peso_total > capacidad_máxima ENTONCES
+        CALCULAR exceso_peso = peso_total − capacidad_máxima
+        AGREGAR el exceso a incompatibilidades
+        MOSTRAR "Exceso de peso" y exceso_peso en kilogramos
+    FIN SI
+
+    SI datos_pendientes no está vacía ENTONCES
+        MOSTRAR "Compatibilidad sin confirmar"
+    SINO SI incompatibilidades no está vacía ENTONCES
+        MOSTRAR "Carga incompatible"
+    SINO
+        MOSTRAR "Sin incompatibilidades en las restricciones evaluadas"
+    FIN SI
+FIN
+
+US04 — Generar una distribución preliminar
+
+INICIO
+    INGRESAR pedido_id
+    CONSULTAR bultos, dimensiones interiores y capacidad máxima del contenedor
+    CALCULAR peso_total de todos los bultos
+
+    SI peso_total > capacidad_máxima ENTONCES
+        MOSTRAR "No se encontró una distribución para toda la carga"
+    SINO
+        BUSCAR una ubicación para cada bulto rectangular con orientación fija
+        CONSIDERAR solo ubicaciones dentro de los límites interiores
+        DESCARTAR cualquier ubicación que se solape con otro bulto
+        UBICAR sobre el piso los bultos no apilables
+        PERMITIR apilamiento solo cuando las restricciones lo admitan
+
+        SI existe una propuesta que contiene todos los bultos ENTONCES
+            MOSTRAR "Distribución preliminar generada"
+            MOSTRAR el identificador y la posición de cada bulto
+        SINO
+            MOSTRAR "No se encontró una distribución para toda la carga"
+        FIN SI
+    FIN SI
+FIN
